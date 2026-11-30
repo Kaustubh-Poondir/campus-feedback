@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Feedback</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f5f5f5; margin: 0; padding: 24px; color: #222; }
+    .card { max-width: 480px; margin: 0 auto; background: #fff; padding: 24px; border: 1px solid #ccc; border-radius: 6px; }
+    h1 { font-size: 22px; margin-top: 0; }
+    label { display: block; margin: 14px 0 4px; font-weight: bold; }
+    input, textarea { width: 100%; padding: 8px; border: 1px solid #999; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+    button { margin-top: 16px; padding: 10px 18px; border: 1px solid #333; background: #333; color: #fff; border-radius: 4px; cursor: pointer; }
+    #message { margin-top: 14px; font-weight: bold; }
+    .error { color: #b00020; }
+    .success { color: #1b6e2d; }
+    #output { margin-top: 16px; padding: 12px; border: 1px dashed #999; display: none; }
+    #output p { margin: 4px 0; word-wrap: break-word; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Campus Feedback</h1>
+    <form id="feedbackForm" novalidate>
+      <label for="name">Name</label>
+      <input type="text" id="name" maxlength="50">
+
+      <label for="email">Email</label>
+      <input type="text" id="email">
+
+      <label for="feedback">Feedback (10 to 300 characters)</label>
+      <textarea id="feedback" rows="5"></textarea>
+
+      <button type="submit">Submit</button>
+    </form>
+
+    <div id="message"></div>
+
+    <div id="output">
+      <strong>Submitted feedback:</strong>
+      <p id="outName"></p>
+      <p id="outEmail"></p>
+      <p id="outFeedback"></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("feedbackForm");
+    const message = document.getElementById("message");
+    const output = document.getElementById("output");
+
+    const MIN_LEN = 10;
+    const MAX_LEN = 300;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    function showMessage(text, type) {
+      message.textContent = text;           // textContent: never interpreted as HTML
+      message.className = type;
+    }
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      output.style.display = "none";
+
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const feedback = document.getElementById("feedback").value.trim();
+
+      // 1. All fields required
+      if (!name || !email || !feedback) {
+        showMessage("Error: All fields are required.", "error");
+        return;
+      }
+      // 2. Email format
+      if (!emailPattern.test(email)) {
+        showMessage("Error: Please enter a valid email address.", "error");
+        return;
+      }
+      // 3. Feedback length
+      if (feedback.length < MIN_LEN || feedback.length > MAX_LEN) {
+        showMessage("Error: Feedback must be between " + MIN_LEN + " and " + MAX_LEN + " characters.", "error");
+        return;
+      }
+
+      // Safe output: textContent displays user input as plain text, so <script> never runs
+      document.getElementById("outName").textContent = "Name: " + name;
+      document.getElementById("outEmail").textContent = "Email: " + email;
+      document.getElementById("outFeedback").textContent = "Feedback: " + feedback;
+      output.style.display = "block";
+
+      showMessage("Success: Thank you, your feedback has been submitted.", "success");
+      form.reset();
+    });
+  </script>
+</body>
+</html>
